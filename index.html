@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Trofoprosal - page 1</title>
+<style>
+:root{color-scheme:dark;background:#000;color:#fff;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:16px}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff}
+main{width:min(100%,46rem);margin:auto;padding:2.75rem clamp(1.1rem,5vw,2.25rem) 7rem;line-height:1.75;overflow-wrap:break-word}
+h1{font-size:clamp(1.05rem,3.8vw,1.35rem);line-height:1.5;font-weight:600;margin:0 0 2.25rem}
+h2{font-size:1rem;line-height:1.5;margin:1.7rem 0 1rem;font-weight:600}
+p{margin:0 0 1.15rem}
+.log{white-space:pre-line}
+.end{margin-top:2rem;font-weight:bold}
+[hidden]{display:none!important}
+nav{position:fixed;z-index:2;bottom:0;left:0;right:0;background:#000;border-top:1px solid #303030;padding:.7rem 1rem max(.7rem,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:.6rem}
+button{font:inherit;color:#fff;background:#000;border:1px solid #777;border-radius:0;min-width:3rem;min-height:3rem;padding:.5rem 1rem;cursor:pointer}
+button:hover:not(:disabled),button:focus-visible{color:#000;background:#fff;outline:none}
+button:disabled{color:#666;border-color:#333;cursor:default}
+#save{min-width:7rem}
+#save.saved{border-color:#fff}
+</style>
+</head>
+<body>
+<main>
+<h1 id="heading">Trofoprosal - page 1</h1>
+<article data-page="1" aria-label="Page 1">
+<p>[TFP] 1</p>
+<p>The conscious 1 wakes up. He does not comprehend why he wakes up. LPRD, Lack Palm Rodent Department.</p>
+<p class="log">&gt; Log conscious 1: alive
+&gt; Is this the "mind"?
+&gt; Conscious 1 wants access to "world."</p>
+<h2>ABSTRACTIONISMALLWORLD</h2>
+<p>Rat loves to see LPRD shows. But conscious needs to be saved.</p>
+<p>The idea is that conscious 1 is trapped in a virtual world called ABSTRACTIONSMALLWORLD.</p>
+<p>LRPD tortures conscious 1.</p>
+<p>Conscious 1 used to "palm" the "rats" until they "expires".</p>
+<p>Bloody, Rat knows.</p>
+<p class="log">&gt; Revenge not ideal, Rat logs.
+&gt; System must stay down. Rat logs.
+&gt; LRPD rejects.
+&gt; Ejected Rat permission. LRPD request.</p>
+<p>"Fuck you." - Rat.</p>
+</article>
+<article data-page="2" aria-label="Page 2" hidden>
+<p>"Calm down, Rat. It is the best day for us to take revenge." - Other rats.</p>
+<p>"Torture isn't the way." - Rat.</p>
+<p class="log">&gt; ABSTRACTIONSMALLWORLD loaded.</p>
+<p class="log">I am trapped in my own misery.
+I narrate this.
+I've inflicted this upon myself.</p>
+<p>You indeed did.</p>
+<p>I just hated how the rats were arrogant.</p>
+<p class="log">They aren't.
+You are very arrogant.</p>
+<p>How?</p>
+<p>You will find out.</p>
+<p>...</p>
+<p class="log">&gt; Release conscious 1.
+&gt; Back to...
+&gt; World of RATS.</p>
+<p class="end">PART 1 SECTION 1 END</p>
+</article>
+</main>
+<nav aria-label="Reading controls">
+<button type="button" id="prev" aria-label="Previous page">←</button>
+<button type="button" id="save" aria-label="Save current reading page" aria-live="polite">Save</button>
+<button type="button" id="next" aria-label="Next page">→</button>
+</nav>
+<script>
+(() => {
+  const pages = [...document.querySelectorAll('[data-page]')];
+  const heading = document.getElementById('heading');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const save = document.getElementById('save');
+  const key = 'trofoprosal.readingPage';
+  const valid = n => Number.isInteger(n) && n >= 1 && n <= pages.length;
+  const stored = () => { try { return Number(localStorage.getItem(key)); } catch { return 0; } };
+  const fromHash = () => Number(location.hash.match(/^#page-(\d+)$/)?.[1]);
+  let current = 1;
+  function display(n, scroll = true) {
+    current = valid(n) ? n : 1;
+    const title = 'Trofoprosal - page ' + current;
+    heading.textContent = title;
+    document.title = title;
+    pages.forEach((p,i) => { p.hidden = i !== current-1; });
+    prev.disabled = current === 1;
+    next.disabled = current === pages.length;
+    const isSaved = stored() === current;
+    save.textContent = isSaved ? 'Saved' : 'Save';
+    save.classList.toggle('saved', isSaved);
+    if (scroll) window.scrollTo(0,0);
+  }
+  function go(n) {
+    if (!valid(n) || n === current) return;
+    history.pushState(null,'','#page-'+n);
+    display(n);
+  }
+  const requested = fromHash();
+  const initial = valid(requested) ? requested : valid(stored()) ? stored() : 1;
+  if (location.hash && !valid(requested)) history.replaceState(null,'','#page-'+initial);
+  display(initial,false);
+  prev.addEventListener('click', () => go(current-1));
+  next.addEventListener('click', () => go(current+1));
+  save.addEventListener('click', () => {
+    try {
+      localStorage.setItem(key,String(current));
+      display(current,false);
+    } catch {
+      save.textContent = 'Unavailable';
+    }
+  });
+  window.addEventListener('popstate', () => display(valid(fromHash()) ? fromHash() : valid(stored()) ? stored() : 1));
+  window.addEventListener('hashchange', () => display(valid(fromHash()) ? fromHash() : 1));
+  window.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('button,input,textarea,select')) return;
+    if (e.key === 'ArrowLeft') go(current-1);
+    if (e.key === 'ArrowRight') go(current+1);
+  });
+})();
+</script>
+</body>
+</html>
