@@ -102,7 +102,7 @@ You are very arrogant.</p>
   }
   const requested = fromHash();
   const initial = valid(requested) ? requested : valid(stored()) ? stored() : 1;
-  if (location.hash && !valid(requested)) history.replaceState(null,'','#page-'+initial);
+  if (!valid(requested)) history.replaceState(null,'','#page-'+initial);
   display(initial,false);
   prev.addEventListener('click', () => go(current-1));
   next.addEventListener('click', () => go(current+1));
