@@ -20,6 +20,10 @@ nav{position:fixed;z-index:2;bottom:0;left:0;right:0;background:#000;border-top:
 button{font:inherit;color:#fff;background:#000;border:1px solid #777;border-radius:0;min-width:3rem;min-height:3rem;padding:.5rem 1rem;cursor:pointer}
 button:hover:not(:disabled),button:focus-visible{color:#000;background:#fff;outline:none}
 button:disabled{color:#666;border-color:#333;cursor:default}
+#prev,#next{display:grid;place-items:center;padding:.5rem .75rem}
+.arrow{display:block;width:24px;height:24px;background:currentColor;-webkit-mask:var(--arrow) center/contain no-repeat;mask:var(--arrow) center/contain no-repeat}
+#prev{--arrow:url("assets/lucide/arrow-left.svg")}
+#next{--arrow:url("assets/lucide/arrow-right.svg")}
 #save{min-width:7rem}
 #save.saved{border-color:#fff}
 </style>
@@ -66,9 +70,9 @@ You are very arrogant.</p>
 </article>
 </main>
 <nav aria-label="Reading controls">
-<button type="button" id="prev" aria-label="Previous page">←</button>
+<button type="button" id="prev" aria-label="Previous page"><span class="arrow" aria-hidden="true"></span></button>
 <button type="button" id="save" aria-label="Save current reading page" aria-live="polite">Save</button>
-<button type="button" id="next" aria-label="Next page">→</button>
+<button type="button" id="next" aria-label="Next page"><span class="arrow" aria-hidden="true"></span></button>
 </nav>
 <script>
 (() => {
