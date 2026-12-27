@@ -37,15 +37,24 @@
 }
 </script>
 <style>
-:root{color-scheme:dark;background:#000;color:#fff;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:16px}
+:root{color-scheme:dark;background:#000;color:#fff;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:100%}
 *{box-sizing:border-box}
 body{margin:0;background:#000;color:#fff}
-main{width:min(100%,46rem);margin:auto;padding:2.75rem clamp(1.1rem,5vw,2.25rem) 7rem;line-height:1.75;overflow-wrap:break-word}
-h1{font-size:clamp(1.05rem,3.8vw,1.35rem);line-height:1.5;font-weight:600;margin:0 0 2.25rem}
-h2{font-size:1rem;line-height:1.5;margin:1.7rem 0 1rem;font-weight:600}
-p{margin:0 0 1.15rem}
+main{
+  --gutter:clamp(1rem,5vw,3rem);
+  font-size:var(--reading-size,clamp(1rem,2.5vmin,2rem));
+  width:min(100%,calc(62ch + var(--gutter) + var(--gutter)));
+  margin:auto;
+  padding:clamp(1rem,4vh,2.75rem) var(--gutter) calc(var(--nav-height,5rem) + clamp(1rem,3vh,2rem));
+  line-height:1.55;
+  overflow-wrap:anywhere;
+}
+h1{font-size:1.18em;line-height:1.35;font-weight:600;margin:0 0 1.45em}
+h2{font-size:1em;line-height:1.4;margin:1.4em 0 .8em;font-weight:600}
+p{margin:0 0 .85em}
+p:last-child{margin-bottom:0}
 .log{white-space:pre-line}
-.end{margin-top:2rem;font-weight:bold}
+.end{margin-top:1.4em;font-weight:bold}
 [hidden]{display:none!important}
 nav{position:fixed;z-index:2;bottom:0;left:0;right:0;background:#000;border-top:1px solid #303030;padding:.7rem 1rem max(.7rem,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:.6rem}
 button{font:inherit;color:#fff;background:#000;border:1px solid #777;border-radius:0;min-width:3rem;min-height:3rem;padding:.5rem 1rem;cursor:pointer}
@@ -108,6 +117,8 @@ You are very arrogant.</p>
 <script>
 (() => {
   const pages = [...document.querySelectorAll('[data-page]')];
+  const main = document.querySelector('main');
+  const nav = document.querySelector('nav');
   const heading = document.getElementById('heading');
   const prev = document.getElementById('prev');
   const next = document.getElementById('next');
@@ -117,6 +128,33 @@ You are very arrogant.</p>
   const stored = () => { try { return Number(localStorage.getItem(key)); } catch { return 0; } };
   const fromHash = () => Number(location.hash.match(/^#page-(\d+)$/)?.[1]);
   let current = 1;
+  let fitFrame = 0;
+  // Fit the active page's typography to the available reading height.
+  // Never shrink below the browser's normal font size; long pages scroll.
+  function fitTypography() {
+    const base = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const viewport = window.visualViewport;
+    const height = viewport && Math.abs(viewport.scale - 1) < .01
+      ? Math.floor(viewport.height) : window.innerHeight;
+    main.style.setProperty('--nav-height', nav.getBoundingClientRect().height + 'px');
+    const apply = size => main.style.setProperty('--reading-size', size + 'px');
+    const fits = () => Math.ceil(main.getBoundingClientRect().height) <= height;
+    let low = base;
+    let high = base * 2.5;
+    apply(low);
+    if (!fits()) return;
+    for (let i = 0; i < 12; i++) {
+      const middle = (low + high) / 2;
+      apply(middle);
+      if (fits()) low = middle;
+      else high = middle;
+    }
+    apply(Math.max(base, Math.floor(low * 4) / 4));
+  }
+  function scheduleFit() {
+    cancelAnimationFrame(fitFrame);
+    fitFrame = requestAnimationFrame(fitTypography);
+  }
   function display(n, scroll = true) {
     current = valid(n) ? n : 1;
     const title = 'Trofoprosal - page ' + current;
@@ -128,6 +166,7 @@ You are very arrogant.</p>
     const isSaved = stored() === current;
     save.textContent = isSaved ? 'Saved' : 'Save';
     save.classList.toggle('saved', isSaved);
+    fitTypography();
     if (scroll) window.scrollTo(0,0);
   }
   function go(n) {
@@ -149,6 +188,11 @@ You are very arrogant.</p>
       save.textContent = 'Unavailable';
     }
   });
+  window.addEventListener('resize', scheduleFit);
+  window.visualViewport?.addEventListener('resize', () => {
+    if (Math.abs(window.visualViewport.scale - 1) < .01) scheduleFit();
+  });
+  document.fonts?.ready.then(scheduleFit);
   window.addEventListener('popstate', () => display(valid(fromHash()) ? fromHash() : valid(stored()) ? stored() : 1));
   window.addEventListener('hashchange', () => display(valid(fromHash()) ? fromHash() : 1));
   window.addEventListener('keydown', e => {
