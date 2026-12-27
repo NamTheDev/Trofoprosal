@@ -39,9 +39,9 @@
 <style>
 :root{
   color-scheme:dark;background:#000;color:#fff;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:100%;
-  --reader-size:clamp(1rem,min(4.7vw,2.3vh),2.1rem);
+  --reader-size:clamp(1rem,.85rem + .6vw,2.1rem);
+  --control-size:clamp(1rem,.85rem + .4vw,1.6rem);
 }
-@supports(height:1svh){:root{--reader-size:clamp(1rem,min(4.7vw,2.3svh),2.1rem)}}
 *{box-sizing:border-box}
 body{margin:0;background:#000;color:#fff}
 main{
@@ -49,7 +49,7 @@ main{
   font-size:var(--reader-size);
   width:min(100%,calc(62ch + var(--gutter) + var(--gutter)));
   margin:auto;
-  padding:clamp(1rem,4vh,2.75rem) var(--gutter) calc(var(--nav-height,5rem) + clamp(1rem,3vh,2rem));
+  padding:clamp(1rem,4vh,2.75rem) var(--gutter) calc(var(--nav-height,0px) + clamp(1rem,3vh,2rem));
   line-height:1.55;
   overflow-wrap:anywhere;
 }
@@ -61,61 +61,87 @@ p:last-child{margin-bottom:0}
 .continuation{margin-top:1.25em;scroll-margin-top:1rem}
 .end{margin-top:1.4em;font-weight:bold}
 [hidden]{display:none!important}
-nav{position:fixed;z-index:2;bottom:0;left:0;right:0;background:#000;border-top:1px solid #303030;font-size:var(--reader-size);padding:.7em min(1em,4vw) max(.7em,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:.6em}
-button{font:inherit;color:#fff;background:#000;border:1px solid #777;border-radius:0;min-width:0;min-height:3em;padding:.5em .75em;cursor:pointer}
-button:hover:not(:disabled),button:focus-visible{color:#000;background:#fff;outline:none}
+nav{
+  position:fixed;z-index:2;bottom:0;left:0;right:0;
+  background:#000;border-top:1px solid #303030;font-size:var(--control-size);
+  padding:.5em max(min(1em,4vw),env(safe-area-inset-right,0px)) max(.5em,env(safe-area-inset-bottom,0px)) max(min(1em,4vw),env(safe-area-inset-left,0px));
+  display:flex;justify-content:center;align-items:center;gap:clamp(4px,.5em,12px);
+}
+button{
+  font:inherit;color:#fff;background:#000;border:1px solid #777;border-radius:0;
+  min-width:44px;min-height:max(44px,2.75em);padding:.35em min(.65em,3vw);cursor:pointer;
+}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){
+  button:hover:not(:disabled){color:#000;background:#fff}
+}
+button:active:not(:disabled){color:#000;background:#fff}
 button:disabled{color:#666;border-color:#333;cursor:default}
-#prev,#next{display:grid;place-items:center;flex:0 1 3em;min-width:min(3em,44px);padding:.5em}
-.arrow{display:block;width:1.5em;height:1.5em;background:currentColor;-webkit-mask:var(--arrow) center/contain no-repeat;mask:var(--arrow) center/contain no-repeat}
+#prev,#next{display:grid;place-items:center;flex:0 1 max(44px,2.75em);min-width:44px;padding:min(.4em,2vw)}
+.arrow{display:block;width:min(1.5em,100%);aspect-ratio:1;background:currentColor;-webkit-mask:var(--arrow) center/contain no-repeat;mask:var(--arrow) center/contain no-repeat}
 #prev{--arrow:url("assets/lucide/arrow-left.svg")}
 #next{--arrow:url("assets/lucide/arrow-right.svg")}
-#save{flex:0 1 7em;min-width:0;overflow-wrap:anywhere}
+#save{flex:0 1 8.5em;min-width:44px;overflow-wrap:anywhere}
 #save.saved{border-color:#fff}
+@media(max-height:320px){
+  nav{padding-top:.25em;padding-bottom:max(.25em,env(safe-area-inset-bottom,0px))}
+  button{min-height:44px;padding-block:.2em}
+}
+@media(max-width:200px){
+  nav{gap:4px;padding-inline:4px}
+}
+@media(forced-colors:active){
+  button:focus-visible{outline-color:Highlight}
+  .arrow{forced-color-adjust:none;background:ButtonText}
+  button:disabled .arrow{background:GrayText}
+}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
 <main>
-<h1 id="heading">Trofoprosal - part 1</h1>
+<h1 id="heading" tabindex="-1">Trofoprosal - part 1</h1>
 <article data-part="1" aria-label="Part 1">
-<p>[TFP] 1</p>
-<p>The conscious 1 wakes up. He does not comprehend why he wakes up. LPRD, Lack Palm Rodent Department.</p>
-<p class="log">&gt; Log conscious 1: alive
+<p data-block-id="p1-b01">[TFP] 1</p>
+<p data-block-id="p1-b02">The conscious 1 wakes up. He does not comprehend why he wakes up. LPRD, Lack Palm Rodent Department.</p>
+<p data-block-id="p1-b03" class="log">&gt; Log conscious 1: alive
 &gt; Is this the "mind"?
 &gt; Conscious 1 wants access to "world."</p>
-<h2>ABSTRACTIONISMALLWORLD</h2>
-<p>Rat loves to see LPRD shows. But conscious needs to be saved.</p>
-<p>The idea is that conscious 1 is trapped in a virtual world called ABSTRACTIONSMALLWORLD.</p>
-<p>LRPD tortures conscious 1.</p>
-<p>Conscious 1 used to "palm" the "rats" until they "expires".</p>
-<p>Bloody, Rat knows.</p>
-<p class="log">&gt; Revenge not ideal, Rat logs.
+<h2 data-block-id="p1-b04">ABSTRACTIONISMALLWORLD</h2>
+<p data-block-id="p1-b05">Rat loves to see LPRD shows. But conscious needs to be saved.</p>
+<p data-block-id="p1-b06">The idea is that conscious 1 is trapped in a virtual world called ABSTRACTIONSMALLWORLD.</p>
+<p data-block-id="p1-b07">LRPD tortures conscious 1.</p>
+<p data-block-id="p1-b08">Conscious 1 used to "palm" the "rats" until they "expires".</p>
+<p data-block-id="p1-b09">Bloody, Rat knows.</p>
+<p data-block-id="p1-b10" class="log">&gt; Revenge not ideal, Rat logs.
 &gt; System must stay down. Rat logs.
 &gt; LRPD rejects.
 &gt; Ejected Rat permission. LRPD request.</p>
-<p>"Fuck you." - Rat.</p>
-<p class="continuation" id="page-2">"Calm down, Rat. It is the best day for us to take revenge." - Other rats.</p>
-<p>"Torture isn't the way." - Rat.</p>
-<p class="log">&gt; ABSTRACTIONSMALLWORLD loaded.</p>
-<p class="log">I am trapped in my own misery.
+<p data-block-id="p1-b11">"Fuck you." - Rat.</p>
+<p data-block-id="p1-b12" class="continuation" id="page-2">"Calm down, Rat. It is the best day for us to take revenge." - Other rats.</p>
+<p data-block-id="p1-b13">"Torture isn't the way." - Rat.</p>
+<p data-block-id="p1-b14" class="log">&gt; ABSTRACTIONSMALLWORLD loaded.</p>
+<p data-block-id="p1-b15" class="log">I am trapped in my own misery.
 I narrate this.
 I've inflicted this upon myself.</p>
-<p>You indeed did.</p>
-<p>I just hated how the rats were arrogant.</p>
-<p class="log">They aren't.
+<p data-block-id="p1-b16">You indeed did.</p>
+<p data-block-id="p1-b17">I just hated how the rats were arrogant.</p>
+<p data-block-id="p1-b18" class="log">They aren't.
 You are very arrogant.</p>
-<p>How?</p>
-<p>You will find out.</p>
-<p>...</p>
-<p class="log">&gt; Release conscious 1.
+<p data-block-id="p1-b19">How?</p>
+<p data-block-id="p1-b20">You will find out.</p>
+<p data-block-id="p1-b21">...</p>
+<p data-block-id="p1-b22" class="log">&gt; Release conscious 1.
 &gt; Back to...
 &gt; World of RATS.</p>
-<p class="end">PART 1 SECTION 1 END</p>
+<p data-block-id="p1-b23" class="end">PART 1 SECTION 1 END</p>
 </article>
 </main>
-<nav aria-label="Reading controls">
+<nav aria-label="Reading controls" hidden>
 <button type="button" id="prev" aria-label="Previous part"><span class="arrow" aria-hidden="true"></span></button>
-<button type="button" id="save" aria-label="Save current reading position" aria-live="polite">Save</button>
+<button type="button" id="save" aria-label="Save current reading position">Save</button>
 <button type="button" id="next" aria-label="Next part"><span class="arrow" aria-hidden="true"></span></button>
+<span id="save-status" class="sr-only" role="status" aria-atomic="true"></span>
 </nav>
 <script>
 (() => {
@@ -126,48 +152,123 @@ You are very arrogant.</p>
   const prev = document.getElementById('prev');
   const next = document.getElementById('next');
   const save = document.getElementById('save');
+  const status = document.getElementById('save-status');
   const key = 'trofoprosal.readingPosition';
   const legacyKey = 'trofoprosal.readingPage';
-  const valid = n => Number.isInteger(n) && n >= 1 && n <= parts.length;
+  const valid = n => Number.isSafeInteger(n) && n >= 1 && n <= parts.length;
+  const clamp = (n, min, max) => Math.max(min,Math.min(max,n));
+  const scrolling = document.scrollingElement || document.documentElement;
+  const maxScroll = () => Math.max(0,scrolling.scrollHeight - scrolling.clientHeight);
+  const scrollPosition = () => clamp(window.scrollY,0,maxScroll());
+  const blocks = parts.map(part => new Map([...part.children]
+    .filter(block => block.dataset.blockId)
+    .map(block => [block.dataset.blockId,block])));
+  // Frozen order from the original positional bookmark schema. Never reorder this list.
+  // New paragraphs need their own permanent data-block-id, not a renumbered ID.
+  const legacyOrder = [
+    'start','p1-b01','p1-b02','p1-b03','p1-b04','p1-b05','p1-b06',
+    'p1-b07','p1-b08','p1-b09','p1-b10','p1-b11','p1-b12','p1-b13',
+    'p1-b14','p1-b15','p1-b16','p1-b17','p1-b18','p1-b19','p1-b20',
+    'p1-b21','p1-b22','p1-b23'
+  ];
   let current = 1;
   let bookmark = null;
   let legacy = 0;
   let unavailable = false;
-  try {
-    bookmark = JSON.parse(localStorage.getItem(key) || 'null');
-    legacy = Number(localStorage.getItem(legacyKey));
-  } catch {}
-  if (!bookmark || !valid(bookmark.part) || !Number.isInteger(bookmark.block) ||
-      bookmark.block < 0 || !Number.isFinite(bookmark.fraction)) bookmark = null;
+  let navHeight = -1;
+  let frame = 0;
+  let statusFrame = 0;
+
+  function normalizeMark(mark) {
+    if (!mark || !valid(mark.part) || !Number.isFinite(mark.fraction) ||
+        mark.fraction < 0 || mark.fraction > 1) return null;
+    const {part,fraction} = mark;
+    let id;
+    if (mark.version === 2 && typeof mark.blockId === 'string' && mark.blockId) {
+      id = mark.blockId;
+    } else if (mark.version === undefined && part === 1 && Number.isSafeInteger(mark.block) &&
+               mark.block >= 0 && mark.block < legacyOrder.length) {
+      id = legacyOrder[mark.block];
+    } else return null;
+    if (id === 'start' || blocks[part-1].has(id)) return {part,blockId:id,fraction};
+    // Recover an edited-away legacy paragraph only to a known surviving predecessor.
+    const index = part === 1 ? legacyOrder.indexOf(id) : -1;
+    if (index < 0) return null;
+    for (let i = index-1; i > 0; i--) {
+      if (blocks[part-1].has(legacyOrder[i]))
+        return {part,blockId:legacyOrder[i],fraction:0,degraded:true};
+    }
+    return {part,blockId:'start',fraction:0,degraded:true};
+  }
+
+  function refreshBookmark() {
+    // A malformed current bookmark must not suppress the independent legacy read.
+    try { bookmark = normalizeMark(JSON.parse(localStorage.getItem(key) || 'null')); }
+    catch { bookmark = null; }
+    try { legacy = Number(localStorage.getItem(legacyKey)); }
+    catch { legacy = 0; }
+  }
 
   function updateNavHeight() {
-    main.style.setProperty('--nav-height', nav.getBoundingClientRect().height + 'px');
+    const height = nav.getBoundingClientRect().height;
+    if (navHeight !== height) {
+      navHeight = height;
+      main.style.setProperty('--nav-height',height + 'px');
+    }
   }
-  function points() {
-    return [0, ...[...parts[current-1].children].map(block =>
-      block.getBoundingClientRect().top + window.scrollY)];
+
+  function blockTop(block) {
+    return block ? block.getBoundingClientRect().top + window.scrollY : scrolling.scrollHeight;
   }
+
   function bookmarkAt(y) {
-    const tops = points();
-    let block = tops.length - 1;
-    while (block > 0 && tops[block] > y) block--;
-    const span = Math.max(1,(tops[block+1] ?? document.documentElement.scrollHeight) - tops[block]);
-    return {part:current, block, fraction:Math.max(0,Math.min(1,(y-tops[block])/span))};
+    const article = parts[current-1];
+    let block = article.lastElementChild;
+    while (block && blockTop(block) > y) block = block.previousElementSibling;
+    const blockId = block ? block.dataset.blockId : 'start';
+    if (!blockId || (block && blocks[current-1].get(blockId) !== block))
+      throw new Error('Reading block requires a unique permanent identifier');
+    const top = block ? blockTop(block) : 0;
+    const nextBlock = block ? block.nextElementSibling : article.firstElementChild;
+    const span = Math.max(1,blockTop(nextBlock)-top);
+    return {version:2,part:current,blockId,fraction:clamp((y-top)/span,0,1)};
   }
+
   function offsetFor(mark) {
-    const tops = points();
-    const block = Math.min(mark.block,tops.length-1);
-    const span = Math.max(1,(tops[block+1] ?? document.documentElement.scrollHeight) - tops[block]);
-    return tops[block] + Math.max(0,Math.min(1,mark.fraction))*span;
+    const article = parts[mark.part-1];
+    const block = blocks[mark.part-1].get(mark.blockId);
+    const top = block ? blockTop(block) : 0;
+    const span = Math.max(1,blockTop(block ? block.nextElementSibling : article.firstElementChild)-top);
+    return top + mark.fraction*span;
   }
+
   function updateSave() {
-    const maxScroll = Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
-    const isSaved = bookmark?.part === current &&
-      Math.abs(window.scrollY - Math.min(maxScroll,offsetFor(bookmark))) <= 12;
+    const isSaved = bookmark?.part === current && !bookmark.degraded &&
+      Math.abs(scrollPosition() - clamp(offsetFor(bookmark),0,maxScroll())) <= 12;
     const label = unavailable ? 'Unavailable' : isSaved ? 'Saved' : 'Save';
-    if (save.textContent !== label) save.textContent = label;
+    if (save.textContent !== label) {
+      save.textContent = label;
+      save.setAttribute('aria-label',label === 'Save' ? 'Save current reading position' :
+        label === 'Saved' ? 'Saved; save current reading position again' :
+        'Unavailable; retry saving current reading position');
+      updateNavHeight();
+    }
     save.classList.toggle('saved',isSaved && !unavailable);
   }
+
+  function queueSaveUpdate() {
+    if (!frame) frame = requestAnimationFrame(() => {
+      frame = 0;
+      updateSave();
+    });
+  }
+
+  function announce(message) {
+    status.textContent = '';
+    cancelAnimationFrame(statusFrame);
+    statusFrame = requestAnimationFrame(() => { status.textContent = message; });
+  }
+
   function display(n, target = 'top') {
     current = valid(n) ? n : 1;
     const title = 'Trofoprosal - part ' + current;
@@ -178,10 +279,12 @@ You are very arrogant.</p>
     next.disabled = current === parts.length;
     updateNavHeight();
     if (target === 'legacy') document.getElementById('page-2')?.scrollIntoView();
-    else if (target === 'bookmark' && bookmark?.part === current) window.scrollTo(0,offsetFor(bookmark));
+    else if (target === 'bookmark' && bookmark?.part === current)
+      window.scrollTo(0,clamp(offsetFor(bookmark),0,maxScroll()));
     else window.scrollTo(0,0);
     updateSave();
   }
+
   function route(restore = false) {
     const old = /^#page-([12])$/.exec(location.hash);
     const requested = Number(/^#part-(\d+)$/.exec(location.hash)?.[1]);
@@ -194,37 +297,50 @@ You are very arrogant.</p>
     display(n,restore && bookmark?.part === n ? 'bookmark' :
       restore && !bookmark && legacy === 2 && n === 1 ? 'legacy' : 'top');
   }
+
   function go(n) {
     if (!valid(n) || n === current) return;
     history.pushState(null,'','#part-'+n);
     display(n);
+    heading.focus({preventScroll:true});
   }
+
+  refreshBookmark();
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  route(true);
   prev.addEventListener('click', () => go(current-1));
   next.addEventListener('click', () => go(current+1));
   save.addEventListener('click', () => {
     try {
-      const mark = bookmarkAt(window.scrollY);
+      const mark = bookmarkAt(scrollPosition());
       localStorage.setItem(key,JSON.stringify(mark));
       bookmark = mark;
       unavailable = false;
-    } catch {unavailable = true;}
+      announce('Reading position saved.');
+    } catch {
+      unavailable = true;
+      announce('Reading position could not be saved. Please retry.');
+    }
     updateSave();
   });
-  let frame = 0;
-  window.addEventListener('scroll', () => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(updateSave);
-  }, {passive:true});
-  window.addEventListener('resize', () => {updateNavHeight(); updateSave();});
-  if ('ResizeObserver' in window) new ResizeObserver(updateNavHeight).observe(nav);
-  window.addEventListener('hashchange', () => route());
-  window.addEventListener('keydown', e => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('button,input,textarea,select')) return;
-    if (e.key === 'ArrowLeft') go(current-1);
-    if (e.key === 'ArrowRight') go(current+1);
+  window.addEventListener('scroll',queueSaveUpdate,{passive:true});
+  window.addEventListener('resize',() => {updateNavHeight();queueSaveUpdate();});
+  if ('ResizeObserver' in window)
+    new ResizeObserver(() => {updateNavHeight();queueSaveUpdate();}).observe(nav);
+  window.addEventListener('hashchange',() => route());
+  window.addEventListener('storage',event => {
+    try {
+      if (event.storageArea !== localStorage ||
+          (event.key !== null && event.key !== key && event.key !== legacyKey)) return;
+      refreshBookmark();
+      queueSaveUpdate();
+    } catch {}
   });
+  window.addEventListener('pageshow',event => {
+    if (event.persisted) {refreshBookmark();updateNavHeight();queueSaveUpdate();}
+  });
+  nav.hidden = false;
+  updateNavHeight();
+  route(true);
 })();
 </script>
 </body>
