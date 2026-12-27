@@ -37,13 +37,16 @@
 }
 </script>
 <style>
-:root{color-scheme:dark;background:#000;color:#fff;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:100%}
+:root{
+  color-scheme:dark;background:#000;color:#fff;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:100%;
+  --reader-size:clamp(1rem,min(4.7vw,2.3vh),2.1rem);
+}
+@supports(height:1svh){:root{--reader-size:clamp(1rem,min(4.7vw,2.3svh),2.1rem)}}
 *{box-sizing:border-box}
 body{margin:0;background:#000;color:#fff}
 main{
   --gutter:clamp(1rem,5vw,3rem);
-  font-size:clamp(1rem,min(4.7vw,2.3vh),2.1rem);
-  font-size:clamp(1rem,min(4.7vw,2.3svh),2.1rem);
+  font-size:var(--reader-size);
   width:min(100%,calc(62ch + var(--gutter) + var(--gutter)));
   margin:auto;
   padding:clamp(1rem,4vh,2.75rem) var(--gutter) calc(var(--nav-height,5rem) + clamp(1rem,3vh,2rem));
@@ -58,15 +61,15 @@ p:last-child{margin-bottom:0}
 .continuation{margin-top:1.25em;scroll-margin-top:1rem}
 .end{margin-top:1.4em;font-weight:bold}
 [hidden]{display:none!important}
-nav{position:fixed;z-index:2;bottom:0;left:0;right:0;background:#000;border-top:1px solid #303030;padding:.7rem 1rem max(.7rem,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:.6rem}
-button{font:inherit;color:#fff;background:#000;border:1px solid #777;border-radius:0;min-width:3rem;min-height:3rem;padding:.5rem 1rem;cursor:pointer}
+nav{position:fixed;z-index:2;bottom:0;left:0;right:0;background:#000;border-top:1px solid #303030;font-size:var(--reader-size);padding:.7em min(1em,4vw) max(.7em,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:.6em}
+button{font:inherit;color:#fff;background:#000;border:1px solid #777;border-radius:0;min-width:0;min-height:3em;padding:.5em .75em;cursor:pointer}
 button:hover:not(:disabled),button:focus-visible{color:#000;background:#fff;outline:none}
 button:disabled{color:#666;border-color:#333;cursor:default}
-#prev,#next{display:grid;place-items:center;padding:.5rem .75rem}
-.arrow{display:block;width:24px;height:24px;background:currentColor;-webkit-mask:var(--arrow) center/contain no-repeat;mask:var(--arrow) center/contain no-repeat}
+#prev,#next{display:grid;place-items:center;flex:0 1 3em;min-width:min(3em,44px);padding:.5em}
+.arrow{display:block;width:1.5em;height:1.5em;background:currentColor;-webkit-mask:var(--arrow) center/contain no-repeat;mask:var(--arrow) center/contain no-repeat}
 #prev{--arrow:url("assets/lucide/arrow-left.svg")}
 #next{--arrow:url("assets/lucide/arrow-right.svg")}
-#save{min-width:7rem}
+#save{flex:0 1 7em;min-width:0;overflow-wrap:anywhere}
 #save.saved{border-color:#fff}
 </style>
 </head>
