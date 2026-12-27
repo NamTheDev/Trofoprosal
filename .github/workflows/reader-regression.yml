@@ -1,0 +1,25 @@
+name: Reader Regression
+on:
+  push:
+    branches: ['test/reader-regression-20261227']
+permissions:
+  contents: read
+jobs:
+  reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare isolated fixture
+        run: |
+          git show 8fb68ba9d0059ab0983146ecaf99887e1b9f6462:index.html > original.html
+          mkdir -p trofoprosal/assets/lucide
+          cp index.html trofoprosal/
+          cp assets/lucide/arrow-*.svg trofoprosal/assets/lucide/
+      - name: Install test-only browser driver
+        run: python -m pip install --disable-pip-version-check playwright
+      - name: Run browser regression checks
+        run: python -u .github/reader-regression.py
