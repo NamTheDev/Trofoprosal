@@ -121,10 +121,10 @@ with tempfile.TemporaryDirectory() as temp:
   # Two tabs update only persisted metadata.
   p.goto(url+'#part-1');scroll(p,0);p.locator('#save').click()
   p2=page(ctx,'#part-1',width=768,height=950)
-  scroll(p2,at(p2,'p1-b10'));p2.locator('#save').click()
+  scroll(p2,at(p2,'p1-b10',.2));p2.locator('#save').click()
   p.wait_for_function("document.querySelector('#save').textContent==='Save'")
   near(p,0)
-  assert read(p)['blockId']=='p1-b10'
+  assert read(p)['blockId']=='p1-b10',read(p)
   p2.evaluate('localStorage.clear()')
   p2.wait_for_timeout(50)
   p2.reload();near(p2,0);near(p,0)
