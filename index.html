@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Trofoprosal - page 1</title>
+<title>Trofoprosal - part 1</title>
 <meta name="description" content="ABSTRACTIONSMALLWORLD! LPRD presents.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#000000">
@@ -42,7 +42,8 @@
 body{margin:0;background:#000;color:#fff}
 main{
   --gutter:clamp(1rem,5vw,3rem);
-  font-size:var(--reading-size,clamp(1rem,2.5vmin,2rem));
+  font-size:clamp(1rem,min(4.7vw,2.3vh),2.1rem);
+  font-size:clamp(1rem,min(4.7vw,2.3svh),2.1rem);
   width:min(100%,calc(62ch + var(--gutter) + var(--gutter)));
   margin:auto;
   padding:clamp(1rem,4vh,2.75rem) var(--gutter) calc(var(--nav-height,5rem) + clamp(1rem,3vh,2rem));
@@ -54,6 +55,7 @@ h2{font-size:1em;line-height:1.4;margin:1.4em 0 .8em;font-weight:600}
 p{margin:0 0 .85em}
 p:last-child{margin-bottom:0}
 .log{white-space:pre-line}
+.continuation{margin-top:1.25em;scroll-margin-top:1rem}
 .end{margin-top:1.4em;font-weight:bold}
 [hidden]{display:none!important}
 nav{position:fixed;z-index:2;bottom:0;left:0;right:0;background:#000;border-top:1px solid #303030;padding:.7rem 1rem max(.7rem,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:.6rem}
@@ -70,8 +72,8 @@ button:disabled{color:#666;border-color:#333;cursor:default}
 </head>
 <body>
 <main>
-<h1 id="heading">Trofoprosal - page 1</h1>
-<article data-page="1" aria-label="Page 1">
+<h1 id="heading">Trofoprosal - part 1</h1>
+<article data-part="1" aria-label="Part 1">
 <p>[TFP] 1</p>
 <p>The conscious 1 wakes up. He does not comprehend why he wakes up. LPRD, Lack Palm Rodent Department.</p>
 <p class="log">&gt; Log conscious 1: alive
@@ -88,9 +90,7 @@ button:disabled{color:#666;border-color:#333;cursor:default}
 &gt; LRPD rejects.
 &gt; Ejected Rat permission. LRPD request.</p>
 <p>"Fuck you." - Rat.</p>
-</article>
-<article data-page="2" aria-label="Page 2" hidden>
-<p>"Calm down, Rat. It is the best day for us to take revenge." - Other rats.</p>
+<p class="continuation" id="page-2">"Calm down, Rat. It is the best day for us to take revenge." - Other rats.</p>
 <p>"Torture isn't the way." - Rat.</p>
 <p class="log">&gt; ABSTRACTIONSMALLWORLD loaded.</p>
 <p class="log">I am trapped in my own misery.
@@ -110,91 +110,113 @@ You are very arrogant.</p>
 </article>
 </main>
 <nav aria-label="Reading controls">
-<button type="button" id="prev" aria-label="Previous page"><span class="arrow" aria-hidden="true"></span></button>
-<button type="button" id="save" aria-label="Save current reading page" aria-live="polite">Save</button>
-<button type="button" id="next" aria-label="Next page"><span class="arrow" aria-hidden="true"></span></button>
+<button type="button" id="prev" aria-label="Previous part"><span class="arrow" aria-hidden="true"></span></button>
+<button type="button" id="save" aria-label="Save current reading position" aria-live="polite">Save</button>
+<button type="button" id="next" aria-label="Next part"><span class="arrow" aria-hidden="true"></span></button>
 </nav>
 <script>
 (() => {
-  const pages = [...document.querySelectorAll('[data-page]')];
+  const parts = [...document.querySelectorAll('[data-part]')];
   const main = document.querySelector('main');
   const nav = document.querySelector('nav');
   const heading = document.getElementById('heading');
   const prev = document.getElementById('prev');
   const next = document.getElementById('next');
   const save = document.getElementById('save');
-  const key = 'trofoprosal.readingPage';
-  const valid = n => Number.isInteger(n) && n >= 1 && n <= pages.length;
-  const stored = () => { try { return Number(localStorage.getItem(key)); } catch { return 0; } };
-  const fromHash = () => Number(location.hash.match(/^#page-(\d+)$/)?.[1]);
+  const key = 'trofoprosal.readingPosition';
+  const legacyKey = 'trofoprosal.readingPage';
+  const valid = n => Number.isInteger(n) && n >= 1 && n <= parts.length;
   let current = 1;
-  let fitFrame = 0;
-  // Fit the active page's typography to the available reading height.
-  // Never shrink below the browser's normal font size; long pages scroll.
-  function fitTypography() {
-    const base = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const viewport = window.visualViewport;
-    const height = viewport && Math.abs(viewport.scale - 1) < .01
-      ? Math.floor(viewport.height) : window.innerHeight;
+  let bookmark = null;
+  let legacy = 0;
+  let unavailable = false;
+  try {
+    bookmark = JSON.parse(localStorage.getItem(key) || 'null');
+    legacy = Number(localStorage.getItem(legacyKey));
+  } catch {}
+  if (!bookmark || !valid(bookmark.part) || !Number.isInteger(bookmark.block) ||
+      bookmark.block < 0 || !Number.isFinite(bookmark.fraction)) bookmark = null;
+
+  function updateNavHeight() {
     main.style.setProperty('--nav-height', nav.getBoundingClientRect().height + 'px');
-    const apply = size => main.style.setProperty('--reading-size', size + 'px');
-    const fits = () => Math.ceil(main.getBoundingClientRect().height) <= height;
-    let low = base;
-    let high = base * 2.5;
-    apply(low);
-    if (!fits()) return;
-    for (let i = 0; i < 12; i++) {
-      const middle = (low + high) / 2;
-      apply(middle);
-      if (fits()) low = middle;
-      else high = middle;
-    }
-    apply(Math.max(base, Math.floor(low * 4) / 4));
   }
-  function scheduleFit() {
-    cancelAnimationFrame(fitFrame);
-    fitFrame = requestAnimationFrame(fitTypography);
+  function points() {
+    return [0, ...[...parts[current-1].children].map(block =>
+      block.getBoundingClientRect().top + window.scrollY)];
   }
-  function display(n, scroll = true) {
+  function bookmarkAt(y) {
+    const tops = points();
+    let block = tops.length - 1;
+    while (block > 0 && tops[block] > y) block--;
+    const span = Math.max(1,(tops[block+1] ?? document.documentElement.scrollHeight) - tops[block]);
+    return {part:current, block, fraction:Math.max(0,Math.min(1,(y-tops[block])/span))};
+  }
+  function offsetFor(mark) {
+    const tops = points();
+    const block = Math.min(mark.block,tops.length-1);
+    const span = Math.max(1,(tops[block+1] ?? document.documentElement.scrollHeight) - tops[block]);
+    return tops[block] + Math.max(0,Math.min(1,mark.fraction))*span;
+  }
+  function updateSave() {
+    const maxScroll = Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+    const isSaved = bookmark?.part === current &&
+      Math.abs(window.scrollY - Math.min(maxScroll,offsetFor(bookmark))) <= 12;
+    const label = unavailable ? 'Unavailable' : isSaved ? 'Saved' : 'Save';
+    if (save.textContent !== label) save.textContent = label;
+    save.classList.toggle('saved',isSaved && !unavailable);
+  }
+  function display(n, target = 'top') {
     current = valid(n) ? n : 1;
-    const title = 'Trofoprosal - page ' + current;
+    const title = 'Trofoprosal - part ' + current;
     heading.textContent = title;
     document.title = title;
-    pages.forEach((p,i) => { p.hidden = i !== current-1; });
+    parts.forEach((part,i) => {part.hidden = i !== current-1;});
     prev.disabled = current === 1;
-    next.disabled = current === pages.length;
-    const isSaved = stored() === current;
-    save.textContent = isSaved ? 'Saved' : 'Save';
-    save.classList.toggle('saved', isSaved);
-    fitTypography();
-    if (scroll) window.scrollTo(0,0);
+    next.disabled = current === parts.length;
+    updateNavHeight();
+    if (target === 'legacy') document.getElementById('page-2')?.scrollIntoView();
+    else if (target === 'bookmark' && bookmark?.part === current) window.scrollTo(0,offsetFor(bookmark));
+    else window.scrollTo(0,0);
+    updateSave();
+  }
+  function route(restore = false) {
+    const old = /^#page-([12])$/.exec(location.hash);
+    const requested = Number(/^#part-(\d+)$/.exec(location.hash)?.[1]);
+    const n = old ? 1 : valid(requested) ? requested : restore && bookmark ? bookmark.part : 1;
+    if (old) {
+      display(n,old[1] === '2' ? 'legacy' : 'top');
+      return;
+    }
+    if (!valid(requested)) history.replaceState(null,'','#part-'+n);
+    display(n,restore && bookmark?.part === n ? 'bookmark' :
+      restore && !bookmark && legacy === 2 && n === 1 ? 'legacy' : 'top');
   }
   function go(n) {
     if (!valid(n) || n === current) return;
-    history.pushState(null,'','#page-'+n);
+    history.pushState(null,'','#part-'+n);
     display(n);
   }
-  const requested = fromHash();
-  const initial = valid(requested) ? requested : valid(stored()) ? stored() : 1;
-  if (!valid(requested)) history.replaceState(null,'','#page-'+initial);
-  display(initial,false);
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  route(true);
   prev.addEventListener('click', () => go(current-1));
   next.addEventListener('click', () => go(current+1));
   save.addEventListener('click', () => {
     try {
-      localStorage.setItem(key,String(current));
-      display(current,false);
-    } catch {
-      save.textContent = 'Unavailable';
-    }
+      const mark = bookmarkAt(window.scrollY);
+      localStorage.setItem(key,JSON.stringify(mark));
+      bookmark = mark;
+      unavailable = false;
+    } catch {unavailable = true;}
+    updateSave();
   });
-  window.addEventListener('resize', scheduleFit);
-  window.visualViewport?.addEventListener('resize', () => {
-    if (Math.abs(window.visualViewport.scale - 1) < .01) scheduleFit();
-  });
-  document.fonts?.ready.then(scheduleFit);
-  window.addEventListener('popstate', () => display(valid(fromHash()) ? fromHash() : valid(stored()) ? stored() : 1));
-  window.addEventListener('hashchange', () => display(valid(fromHash()) ? fromHash() : 1));
+  let frame = 0;
+  window.addEventListener('scroll', () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(updateSave);
+  }, {passive:true});
+  window.addEventListener('resize', () => {updateNavHeight(); updateSave();});
+  if ('ResizeObserver' in window) new ResizeObserver(updateNavHeight).observe(nav);
+  window.addEventListener('hashchange', () => route());
   window.addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('button,input,textarea,select')) return;
     if (e.key === 'ArrowLeft') go(current-1);
